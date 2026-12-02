@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+feats_*.npy
+brax_feats_*.npy
+resultados_brax/
+brax_224/

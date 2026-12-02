@@ -1,77 +1,43 @@
-# TCC_v1_2026.2
-Desenvolvimento do Trabalho de Conclusão de Curso do aluno Lafuente Paulino da Silva 
+# TCC 1 — Classificação de radiografias torácicas e explicabilidade por gargalo de conceito
 
+Código do Trabalho de Conclusão de Curso de Lafuente Paulino da Silva
+(Ciência da Computação, UFC Quixadá), orientado pelo Prof. Nator Junior Carvalho da Costa.
 
-## 📖 O que é o ?
-...
+## Conteúdo
 
-## 🎯 Qual problema ele resolve?
-...
+| Caminho | Descrição |
+|---|---|
+| `src/benchmark_extratores.py` | Linha de base: extratores congelados (VGG19, MobileNetV3, ConvNeXt, DINOv2) com regressão logística e MLP na base pediátrica |
+| `src/ajuste_fino.py` | Ajuste fino parcial (4 últimos blocos) do RAD-DINO e do DINOv2 na base pediátrica |
+| `src/rejeicao.py` | Análise de rejeição por confiança sobre as probabilidades do ajuste fino |
+| `src/benchmark_brax.py` | Experimento preliminar na BRAX (pneumonia contra sem achados) |
+| `results/` | Probabilidades de validação e de teste do RAD-DINO com ajuste parcial (3 sementes) |
 
-# 📌 Regras para Uso do Git e GitHub no Desenvolvimento
+## Dados
 
-## ✅ 1. Siga um fluxo de trabalho definido, como **Git Flow**.
+Os dados não são redistribuídos.
 
-### 📂 Exemplo de branches:
-- `main` → Produção
-- `develop` → Desenvolvimento
-- `feature/nome-da-feature` → Novos recursos
-- `bugfix/nome-do-bug` → Correções de bugs
-- `hotfix/nome-do-hotfix` → Correções urgentes em produção
-- `release/versao` → Preparação para lançamento
+- **Base pediátrica:** Kermany et al. (2018), obtida do Kaggle (`paultimothymooney/chest-xray-pneumonia`). Os scripts a esperam em `/content/chest_xray`.
+- **BRAX:** Reis et al. (2022), obtida do PhysioNet. O diretório é definido pela variável de ambiente `BRAX_ROOT` (padrão `C:\BRAX`).
 
-Exemplo de branches:
-main (produção)
-develop (desenvolvimento)
-feature/nome-da-feature (novos recursos)
-bugfix/nome-do-bug (correções de bugs)
-hotfix/nome-do-hotfix (correções urgentes em produção)
-release/versão (preparação para lançamento)
+## Reprodução
 
----
+```bash
+pip install torch torchvision transformers scikit-learn pandas pillow kagglehub
 
-## ✅ 2. Commits pequenos e descritivos
-- Faça commits pequenos e frequentes, evitando alterações gigantes.
-- Cada commit deve conter **apenas uma mudança lógica**.
-- Utilize **um padrão consistente** para os commits.
+python src/benchmark_extratores.py                       # Tabela 8
+python src/ajuste_fino.py --modelo rad-dino              # Tabela 9, RAD-DINO com ajuste parcial
+python src/ajuste_fino.py --modelo dinov2                # Tabela 9, DINOv2 com ajuste fino
+cd results && python ../src/rejeicao.py --prefixo rad    # Tabela 11
+python src/benchmark_brax.py                             # Tabela 12
+```
 
-### 📋 Tabela de Emojis para Commits:
-| Emoji | Tipo de Commit      | Exemplo |
-|--------|------------------|---------|
-| 🎉  | Início de um projeto | `🎉 feat: inicia o projeto` |
-| ✨  | Nova funcionalidade | `✨ feat: adiciona autenticação JWT` |
-| 🐛  | Correção de bug | `🐛 fix: corrige erro de validação no formulário` |
-| ♻️  | Refatoração | `♻️ refactor: melhora performance do endpoint` |
-| 🔥  | Remoção de código | `🔥 chore: remove código obsoleto` |
-| 🚀  | Melhoria de performance | `🚀 perf: otimiza consulta ao banco de dados` |
-| 📝  | Documentação | `📝 docs: adiciona instruções ao README` |
-| ✅  | Testes | `✅ test: adiciona novos testes unitários` |
-| 🎨  | Estilização | `🎨 style: melhora layout do botão` |
-| 🚑  | Hotfix | `🚑 hotfix: corrige erro crítico em produção` |
-| ⏪  | Reversão de commit | `⏪ revert: reverte commit X` |
+Sementes usadas: 42, 43 e 44. A GPU não é determinística: reexecuções da mesma semente
+podem variar em até cerca de 1,5 ponto percentual de acurácia. Os arquivos em `results/`
+são os de uma reexecução e podem diferir ligeiramente dos valores das tabelas do texto.
 
---- 
-## ✅ 3. Sempre use branches para novas funcionalidades e correções
-- Nunca faça commits diretamente na branch `main` ou `develop`.
-- Crie branches específicas para cada tarefa:
-  ```sh
-  git checkout -b feature/nova-feature
-  ```
+## Referências
 
----
-## ✅ 4 PULL REQUEST
-
-O pull request vai ter as seguintes características:
-
-Título do PR: [nome Projeto- Número Issue]:#tipo de atividade - descrição do título da atividade. 
-Corpo do PR: descrição do PR em detalhes. 
-Exemplo do PR usando a padronização:
- 
-Projeto: Aplicativo de lista de tarefas.
-Issue: 10.
-Tipo de atividade: pode ser feature, bugfix ou outra.
-
-Exemplo:
-
-Título do PR: 
-[ALT-10]:#bugfix-Corrigir correção da data das notas.
+- Kermany et al. (2018). *Identifying medical diagnoses and treatable diseases by image-based deep learning.* Cell.
+- Reis et al. (2022). *BRAX, Brazilian labeled chest x-ray dataset.* Scientific Data.
+- Pérez-García et al. (2025). *Exploring scalable medical image encoders beyond text supervision.* Nature Machine Intelligence.
